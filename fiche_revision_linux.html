@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche Révision Linux</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #2a2f45;
+    --accent: #00e5a0;
+    --accent2: #7c6af7;
+    --accent3: #f7a23e;
+    --accent4: #f76e6e;
+    --text: #e8ecf5;
+    --muted: #6b7396;
+    --code-bg: #0a0c10;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    padding: 60px 40px 50px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0; animation: fadeUp 0.5s forwards 0.1s;
+  }
+  header h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    opacity: 0; animation: fadeUp 0.5s forwards 0.2s;
+  }
+  header h1 span { color: var(--accent); }
+  .header-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 16px;
+    opacity: 0; animation: fadeUp 0.5s forwards 0.3s;
+  }
+
+  /* NAV TABS */
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 24px 40px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  nav a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  nav a:hover { color: var(--accent); border-color: var(--accent); background: rgba(0,229,160,0.05); }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  /* SECTION */
+  section {
+    opacity: 0;
+    animation: fadeUp 0.5s forwards;
+  }
+  section:nth-child(1) { animation-delay: 0.1s; }
+  section:nth-child(2) { animation-delay: 0.2s; }
+  section:nth-child(3) { animation-delay: 0.3s; }
+  section:nth-child(4) { animation-delay: 0.4s; }
+  section:nth-child(5) { animation-delay: 0.5s; }
+  section:nth-child(6) { animation-delay: 0.6s; }
+  section:nth-child(7) { animation-delay: 0.7s; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* COLOR ACCENTS PER SECTION */
+  .s1 .section-label { color: var(--accent); }
+  .s1 .section-title { color: var(--text); }
+  .s2 .section-label { color: var(--accent2); }
+  .s3 .section-label { color: var(--accent3); }
+  .s4 .section-label { color: var(--accent4); }
+  .s5 .section-label { color: #4ecdc4; }
+  .s6 .section-label { color: #f7c59f; }
+  .s7 .section-label { color: #a8e6cf; }
+
+  /* COMMAND GRID */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+  }
+
+  /* COMMAND CARD */
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cmd-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .cmd-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .s1 .cmd-card::before { background: var(--accent); }
+  .s2 .cmd-card::before { background: var(--accent2); }
+  .s3 .cmd-card::before { background: var(--accent3); }
+  .s4 .cmd-card::before { background: var(--accent4); }
+  .s5 .cmd-card::before { background: #4ecdc4; }
+  .s6 .cmd-card::before { background: #f7c59f; }
+  .s7 .cmd-card::before { background: #a8e6cf; }
+
+  .cmd-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .s2 .cmd-name { color: var(--accent2); }
+  .s3 .cmd-name { color: var(--accent3); }
+  .s4 .cmd-name { color: var(--accent4); }
+  .s5 .cmd-name { color: #4ecdc4; }
+  .s6 .cmd-name { color: #f7c59f; }
+  .s7 .cmd-name { color: #a8e6cf; }
+
+  .cmd-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .cmd-examples {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .cmd-ex {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 10px;
+    color: #c8d0e8;
+    word-break: break-all;
+  }
+  .cmd-ex span { color: var(--accent3); }
+
+  /* EXPANSION TABLE */
+  .exp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .exp-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    padding: 10px 16px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .exp-table td {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    vertical-align: top;
+  }
+  .exp-table tr:hover td { background: var(--surface2); }
+  .exp-table td:first-child { color: var(--accent3); font-weight: 700; }
+  .exp-table td:nth-child(2) { color: var(--text); }
+  .exp-table td:nth-child(3) { color: var(--muted); }
+
+  /* DROITS TABLE */
+  .droits-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .droits-table th {
+    background: var(--surface2);
+    color: var(--accent4);
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .droits-table td {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .droits-table tr:hover td { background: var(--surface2); }
+  .droits-table td:first-child { color: var(--accent3); }
+  .droits-table td:nth-child(2) { color: #a8e6cf; }
+  .droits-table td:nth-child(3) { color: var(--text); }
+
+  /* ALERT BOX */
+  .alert {
+    background: rgba(247,110,110,0.08);
+    border: 1px solid rgba(247,110,110,0.3);
+    border-left: 3px solid var(--accent4);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #f0a0a0;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 12px;
+  }
+  .alert strong { color: var(--accent4); }
+
+  .tip {
+    background: rgba(0,229,160,0.06);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #a0e8d0;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 12px;
+  }
+  .tip strong { color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PRINT */
+  @media print {
+    nav { display: none; }
+    body { background: white; color: black; }
+    .cmd-card { border: 1px solid #ccc; break-inside: avoid; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    header, main, nav { padding: 20px; }
+    .cmd-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">// fiche de révision — Linux</div>
+  <h1>Commandes <span>Linux</span></h1>
+  <div class="header-sub">Labs 1·2·3 · TP Filtres · TP Expansion · Droits d'accès</div>
+</header>
+
+<nav>
+  <a href="#navigation">Navigation</a>
+  <a href="#fichiers">Fichiers</a>
+  <a href="#expansion">Expansion Shell</a>
+  <a href="#systeme">Système</a>
+  <a href="#droits">Droits d'accès</a>
+  <a href="#filtres">Filtres & Texte</a>
+  <a href="#historique">Historique</a>
+</nav>
+
+<main>
+
+  <!-- ==================== NAVIGATION ==================== -->
+  <section class="s1" id="navigation">
+    <div class="section-label">// 01</div>
+    <div class="section-title">Navigation & Répertoires</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <div class="cmd-name">pwd</div>
+        <div class="cmd-desc">Affiche le répertoire courant (Print Working Directory)</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ pwd</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">cd</div>
+        <div class="cmd-desc">Change de répertoire</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ cd <span>Formation</span></div>
+          <div class="cmd-ex">$ cd <span>..</span>  &nbsp;&nbsp;&nbsp;# remonter d'un niveau</div>
+          <div class="cmd-ex">$ cd <span>~</span>   &nbsp;&nbsp;&nbsp;&nbsp;# aller au home</div>
+          <div class="cmd-ex">$ cd <span>/tmp</span> &nbsp;&nbsp;&nbsp;# chemin absolu</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">ls</div>
+        <div class="cmd-desc">Liste le contenu d'un répertoire</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ ls</div>
+          <div class="cmd-ex">$ ls <span>-l</span>   &nbsp;&nbsp;# liste longue</div>
+          <div class="cmd-ex">$ ls <span>-al</span>  &nbsp;&nbsp;# avec fichiers cachés</div>
+          <div class="cmd-ex">$ ls <span>tp*</span>  &nbsp;&nbsp;# tous fichiers tp...</div>
+          <div class="cmd-ex">$ ls <span>t?_Algo_[12]</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">mkdir</div>
+        <div class="cmd-desc">Crée un ou plusieurs répertoires</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ mkdir <span>Algo</span></div>
+          <div class="cmd-ex">$ mkdir <span>Algo Python Unix ProgrammationC</span></div>
+          <div class="cmd-ex">$ mkdir <span>Algo/Cours Algo/Travaux1 Algo/Travaux2</span></div>
+          <div class="cmd-ex">$ mkdir <span>Archives Production Développement Sécurité</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">tree</div>
+        <div class="cmd-desc">Affiche l'arborescence des répertoires sous forme d'arbre</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ tree</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== FICHIERS ==================== -->
+  <section class="s2" id="fichiers">
+    <div class="section-label">// 02</div>
+    <div class="section-title">Gestion des Fichiers</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <div class="cmd-name">touch</div>
+        <div class="cmd-desc">Crée un fichier vide ou met à jour sa date</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ touch <span>essai</span></div>
+          <div class="cmd-ex">$ touch <span>fichier1.txt fichier2.txt "fichier?.txt"</span></div>
+          <div class="cmd-ex">$ touch <span>{cours,tp,td}_{Algo,Python,Unix}_{1,2,3,4,5}</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">cp</div>
+        <div class="cmd-desc">Copie des fichiers ou répertoires</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ cp <span>fichier.txt copie.txt</span></div>
+          <div class="cmd-ex">$ cp <span>-r dossier/ dossier_copie/</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">mv</div>
+        <div class="cmd-desc">Déplace ou renomme des fichiers/répertoires</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ mv <span>*Algo* Algo/</span></div>
+          <div class="cmd-ex">$ mv <span>t?_Unix_[1-3] Travaux1/</span></div>
+          <div class="cmd-ex">$ mv <span>t?_Unix_[!1-3] Travaux2/</span></div>
+          <div class="cmd-ex">$ mv <span>cours* Cours/</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">rm</div>
+        <div class="cmd-desc">Supprime des fichiers ou répertoires</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ rm <span>fichier.txt</span></div>
+          <div class="cmd-ex">$ rm <span>tp_Python_[24]</span>  # supprimer tp 2 et 4</div>
+          <div class="cmd-ex">$ rm <span>cours_Python_[45]</span></div>
+        </div>
+        <div class="alert"><strong>⚠ DANGER :</strong> rm -rf * supprime TOUT le contenu du répertoire courant sans confirmation ! Irréversible.</div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">cat</div>
+        <div class="cmd-desc">Affiche le contenu d'un fichier entier</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ cat <span>notes.txt</span></div>
+          <div class="cmd-ex">$ cat <span>/etc/passwd</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">head / tail</div>
+        <div class="cmd-desc">Affiche les premières / dernières lignes d'un fichier</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ head <span>notes.txt</span>          # 10 premières lignes</div>
+          <div class="cmd-ex">$ head <span>-5 notes.txt</span>       # 5 premières lignes</div>
+          <div class="cmd-ex">$ tail <span>notes.txt</span>          # 10 dernières lignes</div>
+          <div class="cmd-ex">$ tail <span>-3 notes.txt</span>       # 3 dernières lignes</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">echo</div>
+        <div class="cmd-desc">Affiche du texte / écrit dans un fichier</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ echo <span>"Bonjour"</span></div>
+          <div class="cmd-ex">$ echo <span>-e "Alice 15\nBob 12"</span> > notes.txt</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">nano</div>
+        <div class="cmd-desc">Éditeur de texte en terminal</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ nano <span>.bashrc</span></div>
+          <div class="cmd-ex"><span>Ctrl+O</span>  # Enregistrer</div>
+          <div class="cmd-ex"><span>Ctrl+X</span>  # Quitter</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== EXPANSION SHELL ==================== -->
+  <section class="s3" id="expansion">
+    <div class="section-label">// 03</div>
+    <div class="section-title">Expansion du Shell</div>
+
+    <table class="exp-table" style="margin-bottom:20px">
+      <thead>
+        <tr>
+          <th>Caractère</th>
+          <th>Rôle</th>
+          <th>Exemple</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>*</td>
+          <td>Remplace 0 ou plusieurs caractères quelconques</td>
+          <td>ls tp* → tous les fichiers commençant par tp</td>
+        </tr>
+        <tr>
+          <td>?</td>
+          <td>Remplace exactement 1 caractère quelconque</td>
+          <td>ls t?_Algo_1 → tp_Algo_1, td_Algo_1</td>
+        </tr>
+        <tr>
+          <td>[abc]</td>
+          <td>Remplace 1 caractère parmi ceux listés</td>
+          <td>ls fichier[12].txt → fichier1.txt, fichier2.txt</td>
+        </tr>
+        <tr>
+          <td>[1-5]</td>
+          <td>Remplace 1 caractère dans l'intervalle</td>
+          <td>mv t?_Unix_[1-3] Travaux1/</td>
+        </tr>
+        <tr>
+          <td>[!abc]</td>
+          <td>Remplace 1 caractère qui N'est PAS dans la liste</td>
+          <td>mv t?_Unix_[!1-3] Travaux2/</td>
+        </tr>
+        <tr>
+          <td>{a,b,c}</td>
+          <td>Génère toutes les combinaisons listées</td>
+          <td>touch {tp,td}_{Algo,Unix}_{1,2} → 8 fichiers</td>
+        </tr>
+        <tr>
+          <td>\</td>
+          <td>Échappe le caractère suivant (interprétation littérale)</td>
+          <td>ls fichier\?.txt → cherche "fichier?.txt" réel</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tip"><strong>💡 Astuce :</strong> <code>ls data?.log</code> liste tous les fichiers correspondant au motif, tandis que <code>ls data\?.log</code> cherche le fichier dont le nom contient littéralement un point d'interrogation.</div>
+    <div class="tip" style="margin-top:8px"><strong>💡 Calcul :</strong> touch {projet,test,note}_{admin,dev,sec}_{2023,2024,2025} crée 3×3×3 = <strong>27 fichiers</strong>. Avec {cours,tp,td}_{Algo,Python,Unix,ProgrammationC}_{1,2,3,4,5} → 3×4×5 = <strong>60 fichiers</strong>.</div>
+  </section>
+
+  <!-- ==================== SYSTEME ==================== -->
+  <section class="s4" id="systeme">
+    <div class="section-label">// 04</div>
+    <div class="section-title">Commandes Système & Infos</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <div class="cmd-name">date</div>
+        <div class="cmd-desc">Affiche la date et l'heure actuelles</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ date</div>
+          <div class="cmd-ex">$ date <span>+%d-%m-%Y</span>   # format jj-mm-aaaa</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">whoami / who / id / logname</div>
+        <div class="cmd-desc">Informations sur l'utilisateur courant</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ whoami   <span># nom de l'utilisateur</span></div>
+          <div class="cmd-ex">$ who      <span># utilisateurs connectés</span></div>
+          <div class="cmd-ex">$ id       <span># UID, GID et groupes</span></div>
+          <div class="cmd-ex">$ logname  <span># nom de login</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">uname</div>
+        <div class="cmd-desc">Affiche les informations du noyau / OS</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ uname <span>-a</span>   # toutes les infos</div>
+          <div class="cmd-ex">$ uname <span>-r</span>   # version du noyau</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">lsb_release / os-release</div>
+        <div class="cmd-desc">Affiche la distribution Linux installée</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ lsb_release <span>-d</span></div>
+          <div class="cmd-ex">$ cat <span>/etc/os-release</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">cal</div>
+        <div class="cmd-desc">Affiche un calendrier</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ cal          <span># mois courant</span></div>
+          <div class="cmd-ex">$ cal <span>2018</span>   <span># toute l'année 2018</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">bc / dc</div>
+        <div class="cmd-desc">Calculatrices en ligne de commande</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ bc   <span># calculatrice interactive</span></div>
+          <div class="cmd-ex">$ dc   <span># calculatrice RPN</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">clear</div>
+        <div class="cmd-desc">Efface le contenu de l'écran du terminal</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ clear</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">man</div>
+        <div class="cmd-desc">Affiche le manuel d'une commande</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ man <span>ls</span></div>
+          <div class="cmd-ex">$ man <span>-k screen</span>   # chercher par mot-clé</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== DROITS ==================== -->
+  <section class="s5" id="droits">
+    <div class="section-label">// 05</div>
+    <div class="section-title">Droits d'Accès (chmod / umask)</div>
+
+    <table class="droits-table" style="margin-bottom:20px">
+      <thead>
+        <tr>
+          <th>Octal</th>
+          <th>Symbolique</th>
+          <th>Signification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>7</td><td>rwx</td><td>Lecture + Écriture + Exécution</td></tr>
+        <tr><td>6</td><td>rw-</td><td>Lecture + Écriture</td></tr>
+        <tr><td>5</td><td>r-x</td><td>Lecture + Exécution</td></tr>
+        <tr><td>4</td><td>r--</td><td>Lecture seule</td></tr>
+        <tr><td>2</td><td>-w-</td><td>Écriture seule</td></tr>
+        <tr><td>1</td><td>--x</td><td>Exécution seule</td></tr>
+        <tr><td>0</td><td>---</td><td>Aucun droit</td></tr>
+        <tr><td>644</td><td>rw-r--r--</td><td>Propriétaire rw, Groupe r, Autres r (fichier par défaut)</td></tr>
+        <tr><td>755</td><td>rwxr-xr-x</td><td>Propriétaire rwx, Groupe rx, Autres rx (répertoire par défaut)</td></tr>
+        <tr><td>711</td><td>rwx--x--x</td><td>Propriétaire rwx, Groupe x, Autres x</td></tr>
+        <tr><td>000</td><td>---------</td><td>Aucun droit pour personne</td></tr>
+      </tbody>
+    </table>
+
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <div class="cmd-name">chmod</div>
+        <div class="cmd-desc">Modifie les droits d'accès d'un fichier/répertoire</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ chmod <span>755 fichier</span>         # notation octale</div>
+          <div class="cmd-ex">$ chmod <span>u+x fichier</span>         # ajouter exécution user</div>
+          <div class="cmd-ex">$ chmod <span>go-w fichier</span>        # retirer écriture group/others</div>
+          <div class="cmd-ex">$ chmod <span>600 /tmp/export/file0</span></div>
+          <div class="cmd-ex">$ chmod <span>000 /tmp/export/rep1/rep2</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">umask</div>
+        <div class="cmd-desc">Définit le masque de création de fichiers. Droits = défaut - umask. Fichiers: 666-umask, Rép: 777-umask</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ umask           <span># afficher le masque actuel</span></div>
+          <div class="cmd-ex">$ umask <span>026</span>       <span># fichiers→640, répertoires→751</span></div>
+          <div class="cmd-ex">$ umask <span>027</span>       <span># fichiers→640, répertoires→750</span></div>
+        </div>
+        <div class="tip"><strong>💡</strong> Pour avoir fichiers 640 et répertoires 750 : umask 027 (666-027=640, 777-027=750)</div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">Notation symbolique chmod</div>
+        <div class="cmd-desc">Opérateurs : + ajouter, - retirer, = définir. Cibles : u (user), g (group), o (others), a (all)</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex"><span>rwxr-x--x</span>  → chmod u=rwx,g=rx,o=x</div>
+          <div class="cmd-ex"><span>r-x-w---x</span>  → chmod u=rx,g=w,o=x</div>
+          <div class="cmd-ex"><span>-w---xr--</span>  → chmod u=w,g=x,o=r</div>
+          <div class="cmd-ex"><span>--xr-x---</span>  → chmod u=x,g=rx,o=</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">Script Shell</div>
+        <div class="cmd-desc">Pour rendre un script exécutable, il faut lui ajouter le droit d'exécution</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex"><span>#!/bin/bash</span>    <span># shebang en 1ère ligne</span></div>
+          <div class="cmd-ex">$ chmod <span>+x fichier</span>   <span># rendre exécutable</span></div>
+          <div class="cmd-ex">$ <span>./file1</span>           <span># exécuter depuis le répertoire</span></div>
+          <div class="cmd-ex">$ <span>/tmp/export/rep1/file1</span>  <span># chemin absolu</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== FILTRES & TEXTE ==================== -->
+  <section class="s6" id="filtres">
+    <div class="section-label">// 06</div>
+    <div class="section-title">Filtres & Manipulation de Texte</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <div class="cmd-name">grep</div>
+        <div class="cmd-desc">Recherche une chaîne ou motif dans un fichier</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ grep <span>"Alice" notes.txt</span></div>
+          <div class="cmd-ex">$ grep <span>"[1-9][3-9]" notes.txt</span>  <span># notes > 12</span></div>
+          <div class="cmd-ex">$ grep <span>-i "alice"</span>  <span># insensible à la casse</span></div>
+          <div class="cmd-ex">$ grep <span>-n "mot"</span>    <span># afficher numéros de ligne</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">cut</div>
+        <div class="cmd-desc">Extrait des colonnes d'un fichier délimité</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ cut <span>-d ' ' -f1 notes.txt</span>  <span># 1ère colonne</span></div>
+          <div class="cmd-ex">$ cut <span>-d ' ' -f2 notes.txt</span>  <span># 2ème colonne</span></div>
+          <div class="cmd-ex">$ cut <span>-d ',' -f1,3 fichier.csv</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">sort</div>
+        <div class="cmd-desc">Trie les lignes d'un fichier</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ sort <span>noms.txt</span>           <span># ordre alphabétique</span></div>
+          <div class="cmd-ex">$ sort <span>-r noms.txt</span>        <span># ordre inverse</span></div>
+          <div class="cmd-ex">$ sort <span>noms.txt > noms_tries.txt</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">uniq</div>
+        <div class="cmd-desc">Supprime les doublons consécutifs (utiliser avec sort)</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ sort fichier.txt | uniq</div>
+          <div class="cmd-ex">$ sort fichier.txt | uniq <span>-c</span>   <span># compter occurrences</span></div>
+          <div class="cmd-ex">$ echo -e "a\na\nb" | uniq</div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">paste</div>
+        <div class="cmd-desc">Combine des fichiers horizontalement (colonne par colonne)</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ paste <span>noms.txt valeurs.txt</span></div>
+          <div class="cmd-ex">$ paste <span>-d ',' noms.txt valeurs.txt</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">join</div>
+        <div class="cmd-desc">Joint deux fichiers triés sur un champ commun (comme un JOIN SQL)</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ sort noms.txt > noms_tries.txt</div>
+          <div class="cmd-ex">$ sort notes.txt > notes_tries.txt</div>
+          <div class="cmd-ex">$ join <span>noms_tries.txt notes_tries.txt</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">tr</div>
+        <div class="cmd-desc">Transforme ou supprime des caractères (translate)</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ echo "HELLO" | tr <span>'A-Z' 'a-z'</span>  <span># minuscules</span></div>
+          <div class="cmd-ex">$ echo "HELLO" | tr <span>'a-z' 'A-Z'</span>  <span># majuscules</span></div>
+          <div class="cmd-ex">$ cat f.txt | tr <span>' ' '-'</span>  <span># espaces → tirets</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">wc</div>
+        <div class="cmd-desc">Compte lignes, mots et caractères d'un fichier</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ wc <span>notes.txt</span>       <span># lignes mots caractères</span></div>
+          <div class="cmd-ex">$ wc <span>-l notes.txt</span>    <span># lignes seulement</span></div>
+          <div class="cmd-ex">$ wc <span>-w notes.txt</span>    <span># mots seulement</span></div>
+          <div class="cmd-ex">$ wc <span>-c notes.txt</span>    <span># caractères seulement</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">look</div>
+        <div class="cmd-desc">Recherche les lignes commençant par un préfixe donné</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ look <span>"Al" noms.txt</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">more / pg</div>
+        <div class="cmd-desc">Affiche un fichier page par page dans le terminal</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ more <span>notes.txt</span>    <span># Espace = page suivante</span></div>
+          <div class="cmd-ex">$ pg <span>notes.txt</span>      <span># Entrée = ligne suivante</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">lpr</div>
+        <div class="cmd-desc">Envoie un fichier à l'imprimante</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ lpr <span>notes.txt</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== HISTORIQUE & PROMPT ==================== -->
+  <section class="s7" id="historique">
+    <div class="section-label">// 07</div>
+    <div class="section-title">Historique & Personnalisation du Shell</div>
+    <div class="cmd-grid">
+
+      <div class="cmd-card">
+        <div class="cmd-name">history</div>
+        <div class="cmd-desc">Affiche l'historique des commandes tapées</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ history         <span># tout l'historique</span></div>
+          <div class="cmd-ex">$ history <span>10</span>    <span># 10 dernières commandes</span></div>
+          <div class="cmd-ex">$ <span>!!</span>            <span># relancer la dernière commande</span></div>
+          <div class="cmd-ex">$ <span>!42</span>           <span># relancer la commande n°42</span></div>
+          <div class="cmd-ex">$ <span>!wh</span>           <span># relancer la dernière cmd commençant par "wh"</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-name">PS1</div>
+        <div class="cmd-desc">Variable qui définit l'apparence du prompt du shell</div>
+        <div class="cmd-examples">
+          <div class="cmd-ex">$ echo <span>$PS1</span>          <span># afficher le prompt actuel</span></div>
+          <div class="cmd-ex">$ PS1=<span>'[\!]\u@\h:\w\$\n '</span>  <span># modifier le prompt</span></div>
+          <div class="cmd-ex"><span>\!</span>  = numéro dans l'historique</div>
+          <div class="cmd-ex"><span>\u</span>  = nom d'utilisateur</div>
+          <div class="cmd-ex"><span>\h</span>  = nom de la machine</div>
+          <div class="cmd-ex"><span>\w</span>  = répertoire courant</div>
+        </div>
+        <div class="tip"><strong>💡 Permanent :</strong> modifier PS1 dans <code>~/.bashrc</code> avec nano pour que le changement persiste à chaque session.</div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer style="text-align:center; padding: 30px; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size:11px; border-top: 1px solid var(--border); margin-top: 20px;">
+  Linux Command Reference · Labs 1-3 · TP Filtres · TP Expansion
+</footer>
+
+</body>
+</html>
